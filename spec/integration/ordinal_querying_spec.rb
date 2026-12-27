@@ -1,4 +1,5 @@
 require "spec_helper"
+require "active_support/testing/time_helpers"
 
 # These specs will run on all databases that are defined in the spec/database.yml file.
 # Comment out any databases that you do not have available for testing purposes if needed.
@@ -97,7 +98,7 @@ ScopedSearch::RSpec::Database.test_databases.each do |db|
     context 'querying date and time fields' do
 
       before(:all) do
-        @record = @class.create!(:timestamp => Time.parse('2009-01-02 14:51:44'), :date => Date.parse('2009-01-02'))
+        @record = @class.create!(:timestamp => Time.utc(2009, 1, 2, 14, 51, 44), :date => Date.parse('2009-01-02'))
         @nil_record = @class.create!(:timestamp => nil, :date => nil)
       end
 
@@ -161,8 +162,10 @@ ScopedSearch::RSpec::Database.test_databases.each do |db|
     end
 
     context 'humanized date and time query' do
+      include ActiveSupport::Testing::TimeHelpers
 
       before(:all) do
+        travel_to Time.now.noon
         @curent_record = @class.create!(:timestamp => Time.current, :date => Date.current)
         @hour_ago_record = @class.create!(:timestamp => Time.current - 1.hour, :date => Date.current)
         @day_ago_record = @class.create!(:timestamp => Time.current - 1.day, :date => Date.current - 1.day)
@@ -180,6 +183,7 @@ ScopedSearch::RSpec::Database.test_databases.each do |db|
         @week_from_now_record.destroy
         @month_ago_record.destroy
         @year_ago_record.destroy
+        travel_back
       end
 
       it "should accept Today as date format" do
@@ -211,8 +215,7 @@ ScopedSearch::RSpec::Database.test_databases.each do |db|
       end
 
       it "should take timezone into consideration" do
-        now = Time.now
-        expected = DateTime.new(now.year, now.month, now.day, 0, 0, 0, now.zone).utc.strftime('%Y-%m-%d %H:%M:%S')
+        expected = Time.now.midnight.utc.strftime('%Y-%m-%d %H:%M:%S')
         @class.search_for('timestamp > yesterday').to_sql.should include(expected)
       end
 
