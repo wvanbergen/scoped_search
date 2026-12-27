@@ -289,8 +289,7 @@ module ScopedSearch
       return (eval($1.strip.gsub(/from\s+now/i,'from_now').gsub(/\s+/,'.').downcase)).to_datetime if value =~ /\A\s*(\d+\s+\b(?:hours?|minutes?)\b\s+\bfrom\s+now)\b\s*\z/i
       return date_with_timezone(eval($1.strip.gsub(/from\s+now/i,'from_now').gsub(/\s+/,'.').downcase)) if value =~ /\A\s*(\d+\s+\b(?:days?|weeks?|months?|years?)\b\s+\bfrom\s+now)\b\s*\z/i
       if Time.respond_to?(:zone) && !Time.zone.nil?
-        parsed = Time.zone.parse(value) rescue nil
-        parsed && parsed.to_datetime
+        Time.zone.parse(value) rescue nil
       else
         DateTime.parse(value, true) rescue nil
       end
@@ -340,7 +339,7 @@ module ScopedSearch
       def date_with_timezone(datetime)
         date = datetime.to_date
         return datetime unless date.respond_to?(:in_time_zone)
-        date.in_time_zone.to_datetime
+        date.in_time_zone
       end
     end
 

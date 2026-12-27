@@ -8,6 +8,7 @@ Please add an entry to the "Unreleased changes" section in your pull requests.
 
 - Drop Rails versions older than 6.0
 - Add virtual field check to to_null_sql method in query builder
+- Search a day from midnight to midnight when the clocks change on that day
 
 === Version 4.3.1
 - Autocomplete now offers only relevant options available through scopes set on associations (#233)

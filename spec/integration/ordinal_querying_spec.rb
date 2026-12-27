@@ -237,6 +237,26 @@ ScopedSearch::RSpec::Database.test_databases.each do |db|
 
     end
 
+    context 'on a day the clocks change' do
+      include ActiveSupport::Testing::TimeHelpers
+
+      around { |example| Time.use_zone('Eastern Time (US & Canada)') { example.run } }
+
+      it "should search a date from midnight to midnight" do
+        sql = @class.search_for('timestamp = 2027-03-14').to_sql
+        sql.should include('2027-03-14 05:00:00')
+        sql.should include('2027-03-15 04:00:00')
+      end
+
+      it "should search today from midnight to midnight" do
+        travel_to Time.utc(2027, 3, 14, 16) do
+          sql = @class.search_for('timestamp = today').to_sql
+          sql.should include('2027-03-14 05:00:00')
+          sql.should include('2027-03-15 04:00:00')
+        end
+      end
+    end
+
     context 'querying bitwise fields' do
 
       before(:all) do
